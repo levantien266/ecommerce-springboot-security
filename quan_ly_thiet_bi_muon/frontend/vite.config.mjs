@@ -9,13 +9,11 @@ export default defineConfig({
     },
   },
   plugins: [react()],
-    server: {
+  server: {
     proxy: {
       '/thietbi247/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/thietbi247\/api/, '/thietbi247/api')
-      }
-    }
-  }
+        target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8081',
+      },
+    },
+  },
 });

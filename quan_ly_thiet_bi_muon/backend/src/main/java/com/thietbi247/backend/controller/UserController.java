@@ -50,9 +50,10 @@ public class UserController {
         return ApiResponseUtil.success(SuccessCode.EMPLOYEE_DELETED_ALL);
     }
 
-    @PutMapping
-    public ResponseEntity<UserResponse> updateEmployee(@Valid @RequestBody UserCreateRequest request){
-        UserResponse data = userService.updateUser(request);
+    @PutMapping({"", "/{id}"})
+    public ResponseEntity<UserResponse> updateEmployee(@PathVariable(required = false) String id,
+                                                       @Valid @RequestBody UserCreateRequest request) {
+        UserResponse data = userService.updateUser(id, request);
         return ApiResponseUtil.success(data, SuccessCode.EMPLOYEE_UPDATED);
     }
 

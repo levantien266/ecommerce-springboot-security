@@ -56,7 +56,9 @@ public class ApplicationInitConfig {
                 }
             }
 
-            // Tạo admin user nếu chưa có
+            if (!roleRepository.existsByName(RoleType.TECHNICIAN.name())) {
+                roleRepository.save(new Role(RoleType.TECHNICIAN.name(), "Quyền kỹ thuật viên", new HashSet<>()));
+            }
 
         };
     }

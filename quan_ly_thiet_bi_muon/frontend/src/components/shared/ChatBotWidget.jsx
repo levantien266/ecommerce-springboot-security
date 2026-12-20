@@ -49,7 +49,7 @@ class ChatBotWidget extends Component {
 
     try {
       const formData = new FormData();
-      if (trimmedText) formData.append('message', trimmedText);
+      formData.append('message', trimmedText || 'Mô tả hình ảnh này.');
       if (imageFile) formData.append('file', imageFile);
 
       const res = await ChatBotService.sendChatWithImage(formData);

@@ -85,16 +85,14 @@ const Header = () => {
 
         {/* Menu điều hướng */}
         <nav className='flex items-center space-x-6 text-sm font-medium'>
-          {['Trang chủ', 'Thiết bị', 'Liên hệ'].map((label, idx) => (
+          {[
+            ['Trang chủ', '/'],
+            ['Thiết bị', '/devices'],
+            ['Liên hệ', '/contact'],
+          ].map(([label, path]) => (
             <Link
-              key={idx}
-              to={`/${
-                label === 'Trang chủ'
-                  ? ''
-                  : label === 'Thiết bị'
-                  ? 'devices'
-                  : label.toLowerCase()
-              }`}
+              key={path}
+              to={path}
               className='text-gray-700 hover:text-indigo-600 transition-all duration-200'
             >
               {label}

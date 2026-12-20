@@ -48,7 +48,6 @@ public class UserMapperImpl implements UserMapper {
 
         user.setUserName(request.getUserName());
         user.setEmail(request.getEmail());
-        user.setPhone(request.getPassword());
         user.setPhone(request.getPhone());
         user.setAddress(request.getAddress());
         user.setRoom(request.getRoom());

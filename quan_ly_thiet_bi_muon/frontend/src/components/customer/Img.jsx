@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import axiosClient from '../../services/config/axiosClient';
 
 function Img() {
   const [image, setImage] = useState(null);
@@ -25,7 +26,7 @@ function Img() {
       setUploadedImageUrl(imageUrl);
 
       // Gửi về Spring Boot
-      await axios.post('http://localhost:8080/api/admin/device/upload-image', {
+      await axiosClient.post('/admin/device/upload-image', {
         imageUrl: imageUrl,
       });
       alert('Tải lên thành công!');

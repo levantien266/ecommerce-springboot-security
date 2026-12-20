@@ -4,7 +4,7 @@ import { getToken } from '../admin/AuthService';
 
 // Tạo instance
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:8081/thietbi247/api', // Đổi khi deploy
+  baseURL: import.meta.env.VITE_API_URL || '/thietbi247/api',
   withCredentials: true, // Nếu backend dùng cookie/session
 });
 
@@ -48,7 +48,7 @@ axiosClient.interceptors.response.use(
 // 🛠 Hàm logout chung
 function handleLogout() {
   localStorage.removeItem('accessToken');
-  sessionStorage.removeItem('token'); // nếu dùng session
+  sessionStorage.removeItem('accessToken');
   window.location.href = '/login';
 }
 

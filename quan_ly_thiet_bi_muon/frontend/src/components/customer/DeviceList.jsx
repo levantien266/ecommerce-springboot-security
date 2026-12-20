@@ -10,7 +10,7 @@ const DeviceList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedDevice, setSelectedDevice] = useState(null);
-  const [requested, setRequested] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [borrowReason, setBorrowReason] = useState("");
   const [dueDate, setDueDate] = useState("");
 
@@ -50,8 +50,8 @@ const DeviceList = () => {
     );
   };
 
-  const handleRequest = () => {
-    if (!borrowReason || !dueDate) {
+  const handleRequest = async () => {
+    if (!borrowReason.trim() || !dueDate) {
       alert('⚠️ Vui lòng nhập đầy đủ thông tin lý do và hạn trả.');
       return;
     }
@@ -62,20 +62,18 @@ const DeviceList = () => {
       borrowReason,
       dueDate,
     };
-    addRequestBorrowApi(requestData)
-      .then(() => {
-        console.log('Yêu cầu mượn thiết bị thành công:', requestData);
-      })
-      .catch((err) => {
-        console.error('Lỗi khi gửi yêu cầu mượn:', err);
-        alert('❌ Đã xảy ra lỗi khi gửi yêu cầu mượn. Vui lòng thử lại sau.');
-      });
-    setSelectedDevice(null);
-    setBorrowReason("");
-    setDueDate("");
-    setRequested(true);
-
-    alert(` Yêu cầu mượn thiết bị đã được gửi!`);
+    setSubmitting(true);
+    try {
+      await addRequestBorrowApi(requestData);
+      setSelectedDevice(null);
+      setBorrowReason("");
+      setDueDate("");
+      alert('Yêu cầu mượn thiết bị đã được gửi!');
+    } catch (err) {
+      alert(err.response?.data?.message || 'Đã xảy ra lỗi khi gửi yêu cầu mượn.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const displayedDevices = devices.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -99,8 +97,7 @@ const DeviceList = () => {
               <div className="rounded-xl overflow-hidden bg-gray-50 border mb-4">
                 <img
                   src={device.image}
-                  alt={device.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={device.name || device.productName}
                   className="w-full h-48 object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
@@ -118,9 +115,8 @@ const DeviceList = () => {
                 <button
                   onClick={() => {
                     setSelectedDevice(device);
-                    setRequested(false);
                     setBorrowReason("");
-                    setDueDate("17:00:00 20/08/2025");
+                    setDueDate("");
                   }}
                   className="absolute top-4 right-4 bg-gradient-to-tr from-indigo-100 to-indigo-300 text-indigo-800 font-semibold px-3 py-1.5 rounded-full text-xs shadow-sm hover:from-indigo-200 hover:to-indigo-400 hover:text-indigo-900 transition-all"
                 >
@@ -171,6 +167,7 @@ const DeviceList = () => {
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl mx-4 p-8 relative animate-fadeIn">
             <button
               onClick={() => setSelectedDevice(null)}
+              disabled={submitting}
               className="absolute top-4 right-4 text-gray-500 hover:text-red-500"
             >
               <MdClose size={26} />
@@ -183,8 +180,7 @@ const DeviceList = () => {
               <div className="md:w-1/2 mb-6 md:mb-0">
                 <img
                   src={selectedDevice.image}
-                  alt={selectedDevice.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={selectedDevice.name || selectedDevice.productName}
                   className="w-full h-64 object-contain rounded-xl border bg-gray-50"
                 />
               </div>
@@ -211,7 +207,7 @@ const DeviceList = () => {
                   {getStatusUI(selectedDevice.status)}
                 </div>
 
-                {selectedDevice.status === 'Sẵn sàng' && !requested && (
+                {selectedDevice.status === 'Sẵn sàng' && (
                   <>
                     <div className="pt-2">
                       <label className="block text-gray-700 font-semibold mb-1">
@@ -238,18 +234,13 @@ const DeviceList = () => {
                     <div className="pt-4 text-right">
                       <button
                         onClick={handleRequest}
+                        disabled={submitting}
                         className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 transition shadow"
                       >
                         <FaPaperPlane /> Gửi yêu cầu mượn
                       </button>
                     </div>
                   </>
-                )}
-
-                {requested && (
-                  <p className="text-green-600 font-semibold pt-3">
-                    ✅ Yêu cầu mượn đã được gửi thành công!
-                  </p>
                 )}
               </div>
             </div>

@@ -103,8 +103,7 @@ const ProductDetailView = () => {
               <div className="rounded-xl overflow-hidden bg-gray-50 border mb-4">
                 <img
                   src={device.image}
-                  alt={device.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={device.name || device.productName}
                   className="w-full h-48 object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
@@ -148,8 +147,7 @@ const ProductDetailView = () => {
               <div className="md:w-1/2 mb-6 md:mb-0">
                 <img
                   src={selectedDevice.image}
-                  alt={selectedDevice.name}
-                  onError={(e) => (e.target.src = '/fallback-image.jpg')}
+                  alt={selectedDevice.name || selectedDevice.productName}
                   className="w-full h-64 object-contain rounded-xl border bg-gray-50"
                 />
               </div>

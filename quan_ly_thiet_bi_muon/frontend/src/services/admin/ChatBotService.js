@@ -1,41 +1,15 @@
-import axios from "axios";
-import { getToken } from "./AuthService";
+import axiosClient from '../config/axiosClient';
 
 class ChatBotService {
-  constructor() {
-    this.API_URL = "http://localhost:8080/thietbi247/api";
+  sendChatMessage(message) {
+    const formData = new FormData();
+    formData.append('message', message);
+    return this.sendChatWithImage(formData);
   }
 
-  // Gửi tin nhắn text
-  async sendChatMessage(message) {
-    try {
-      const token = getToken();
-      const res = await axios.post(
-        `${this.API_URL}/chat_AI`,
-        { message }
-      );
-
-      const replyText =
-        res.data?.data?.message || res.data?.message || "Bot không phản hồi";
-      return { reply: replyText };
-    } catch (error) {
-      console.error("❌ Lỗi gửi tin nhắn chatbot:", error);
-      throw error;
-    }
-  }
-
-  // Gửi ảnh + tin nhắn
   async sendChatWithImage(formData) {
-    try {
-      const res = await axios.post(`${this.API_URL}/chat_AI`, formData);
-
-      const replyText =
-        res.data?.data?.message || res.data?.message || "Bot không phản hồi";
-      return { reply: replyText };
-    } catch (error) {
-      console.error("❌ Lỗi gửi ảnh chatbot:", error);
-      throw error;
-    }
+    const res = await axiosClient.post('/chat_AI', formData, { noAuth: true });
+    return { reply: res.data?.data?.message || res.data?.message || 'Bot không phản hồi' };
   }
 }
 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DeviceList from './DeviceList';
-import { getUnreadNotificationCount } from '../../services/user/notificationService';
+import { getUnreadNotificationCount } from '../../services/user/NotificationService';
+import { getToken } from '../../services/admin/AuthService';
 
 import hero1 from '../../assets/slide/dienthoai.jpg';
 import hero2 from '../../assets/slide/macbook.jpg';
@@ -63,6 +64,7 @@ const HomePage = () => {
 
   // Gọi API lấy số lượng thông báo chưa đọc
   useEffect(() => {
+    if (!getToken()) return;
     const fetchUnreadCount = async () => {
       try {
         const count = await getUnreadNotificationCount();

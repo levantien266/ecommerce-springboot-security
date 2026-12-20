@@ -319,14 +319,13 @@ const AdminUsers = () => {
   // Lưu thông tin người dùng đã sửa
   const handleUpdateUser = async () => {
     try {
-      const payload = {
-        ...editingUser,
-        roles: editingUser.role ? [editingUser.role] : [],
-      };
-      // Gọi API cập nhật từ UserService (ví dụ: updateUserApi)
-      if (UserService.updateUserApi) {
-        await UserService.updateUserApi(editingUser.id, payload);
-      }
+      const { id, role, roles, ...fields } = editingUser;
+      if (!role) throw new Error("Vui lòng chọn vai trò.");
+      const originalRoles = (roles || []).map((item) => item.name || item);
+      await UserService.updateUser(id, {
+        ...fields,
+        roles: role === originalRoles[0] ? originalRoles : [role],
+      });
       await fetchUsers();
       setShowEditModal(false);
       setEditingUser(null);

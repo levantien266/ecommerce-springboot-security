@@ -1,12 +1,11 @@
 package com.thietbi247.backend.dto.request;
-import jakarta.persistence.ElementCollection;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.util.List;
-import java.util.Set;
 
 @Data
 @Builder
@@ -14,11 +13,12 @@ import java.util.Set;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserCreateRequest {
+    @NotBlank(message = "INVALID_REQUEST")
     String userName;
-    @Email
+    @Email(message = "INVALID_REQUEST")
     String email;
 
-    @Size(min = 8, message = "INVALID_PASSWORD")
+    @Size(min = 8, message = "PASSWORD_TOO_SHORT")
     String password;
     String phone;
     String address;
