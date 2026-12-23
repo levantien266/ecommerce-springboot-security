@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RequestBorrowRepository extends JpaRepository<RequestBorrow, String> {
+    Optional<RequestBorrow> findByIdAndUser(String id, User user);
     Optional<RequestBorrow> findByUser_Id(String name);
 
     Optional<RequestBorrow> findByUser(User user);

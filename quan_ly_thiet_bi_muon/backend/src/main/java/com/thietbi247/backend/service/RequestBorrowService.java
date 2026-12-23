@@ -103,7 +103,10 @@ public class RequestBorrowService {
 
     @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteRequestBorrow(String requestBorrowId) {
-        RequestBorrow requestBorrow = repository.findById(requestBorrowId)
+        String principal = SecurityContextHolder.getContext().getAuthentication().getName();
+        User owner = userRepository.findByUserName(principal)
+                .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+        RequestBorrow requestBorrow = repository.findByIdAndUser(requestBorrowId, owner)
                 .orElseThrow(() -> new AppException(ErrorCode.REQUEST_BORROW_NOT_EXISTS));
         repository.delete(requestBorrow);
     }

@@ -60,6 +60,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // chỉ cho preflight
                         .requestMatchers(HttpMethod.POST, POST_PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, GET_PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers("/api/admin/approval", "/api/admin/approval/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/admin/history", "/api/admin/history/request",
+                                "/api/admin/history/return", "/api/admin/history/error",
+                                "/api/admin/notification", "/api/admin/request_borrow",
+                                "/api/admin/return_device").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/notification",
+                                "/api/admin/request_borrow", "/api/admin/return_device").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)

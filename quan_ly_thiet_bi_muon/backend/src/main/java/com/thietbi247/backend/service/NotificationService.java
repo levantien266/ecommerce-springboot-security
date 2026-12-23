@@ -45,7 +45,10 @@ public class NotificationService {
 
     @PreAuthorize("hasRole('EMPLOYEE')")
     public void deleteNotification(String id) {
-        Notification notification = repository.findById(id).orElseThrow(() ->
+        String principal = SecurityContextHolder.getContext().getAuthentication().getName();
+        User owner = userRepository.findByUserName(principal)
+                .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
+        Notification notification = repository.findByIdAndUser(id, owner).orElseThrow(() ->
                 new AppException(ErrorCode.NOTIFICATION_NOT_EXISTS));
         repository.delete(notification);
     }

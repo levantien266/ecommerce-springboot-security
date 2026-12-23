@@ -26,6 +26,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -57,6 +58,15 @@ class DeviceWorkflowTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.token").isNotEmpty())
                 .andReturn().getResponse();
         return "Bearer " + json.readTree(response.getContentAsByteArray()).at("/data/token").asText();
+    }
+
+    @Test
+    void approvalListRequiresAdminRole() throws Exception {
+        String path = "/api/admin/approval";
+        api.perform(get(path).header("Authorization", login("EMPLOYEE")))
+                .andExpect(status().isForbidden());
+        api.perform(get(path).header("Authorization", login("ADMIN")))
+                .andExpect(status().isOk());
     }
 
     @Test
