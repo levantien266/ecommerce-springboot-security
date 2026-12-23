@@ -30,7 +30,7 @@ public class NotificationController {
         return ApiResponseUtil.success(data, SuccessCode.NOTIFICATION_LISTED);
     }
 
-    @DeleteMapping("id")
+    @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteNotificationById(@PathVariable String id) {
         service.deleteNotification(id);
         return ApiResponseUtil.success(SuccessCode.NOTIFICATION_DELETED);

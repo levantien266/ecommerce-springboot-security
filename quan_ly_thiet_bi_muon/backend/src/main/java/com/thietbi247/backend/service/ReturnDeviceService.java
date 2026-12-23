@@ -45,20 +45,21 @@ public class ReturnDeviceService {
     UserRepository userRepository;
     ReturnDeviceMapper mapper;
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ReturnDeviceResponse createReturnDevice(ReturnDeviceRequest request) {
         var info = SecurityContextHolder.getContext().getAuthentication();
         User user = userRepository.findByUserName(info.getName())
                 .orElseThrow(() -> new AppException(ErrorCode.EMPLOYEE_NOT_EXISTS));
 
-        Approval approvalBorrow = approvalRepository.findByRequestBorrowId(request.getRequestBorrow_id()).orElseThrow(() ->
+        RequestBorrow borrow = requestBorrowRepository.findByIdAndUser(request.getRequestBorrow_id(), user).orElseThrow(() ->
+                new AppException(ErrorCode.REQUEST_BORROW_NOT_EXISTS));
+
+        Approval approvalBorrow = approvalRepository.findByRequestBorrowId(borrow.getId()).orElseThrow(() ->
                 new AppException(ErrorCode.APPROVAL_NOT_EXISTS));
 
         if (!approvalBorrow.getStatus().equals(ApprovalStatus.APPROVED)) {
             throw new AppException(ErrorCode.REQUEST_BORROW_NOT_APPROVED);
         }
-
-        RequestBorrow borrow = requestBorrowRepository.findById(request.getRequestBorrow_id()).orElseThrow(() ->
-                new AppException(ErrorCode.REQUEST_BORROW_NOT_EXISTS));
 
         Device device = deviceRepository.findById(borrow.getDevice().getId()).orElseThrow(() ->
                 new  AppException(ErrorCode.DEVICE_NOT_EXISTS));
@@ -80,7 +81,7 @@ public class ReturnDeviceService {
                 .build();
         approvalRepository.save(approval);
 
-        History historyBorrow = historyRepository.findByRequestBorrowId(request.getRequestBorrow_id());
+        History historyBorrow = historyRepository.findByRequestBorrowId(borrow.getId());
         historyBorrow.setReturnDate(LocalDateTime.now());
         historyRepository.save(historyBorrow);
 
@@ -97,6 +98,7 @@ public class ReturnDeviceService {
         return mapper.toReturnDeviceResponse(returnDevice);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ReturnDeviceResponse> getAllReturnDevice() {
         List<ReturnDevice> returnDevices = returnDeviceRepository.findAll();
         return returnDevices.stream()
@@ -112,6 +114,7 @@ public class ReturnDeviceService {
 //    }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteAll() {
         List<Approval> approvals = approvalRepository.findAllByType(ApprovalType.RETURN_DEVICE);
         List<History> histories = historyRepository.findAllByApprovalIn(approvals);

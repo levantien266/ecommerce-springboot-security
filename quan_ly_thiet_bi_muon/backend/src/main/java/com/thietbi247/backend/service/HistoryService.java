@@ -85,6 +85,7 @@ public class HistoryService {
 
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public List<HistoryResponse> myErrorReportHistory(){
         User  user = getCurrentUser();
         List<History> histories = historyRepository.findAllByUserAndErrorReportIdIsNotNull(user);
